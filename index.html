@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stripe Payout Guide</title>
+    <style>
+        :root {
+            --stripe-blue: #635bff;
+            --stripe-dark: #0a2540;
+            --bg-gray: #f6f9fc;
+            --link-color: #007bff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-gray);
+            margin: 0;
+            padding: 0;
+            color: #424770;
+        }
+
+        header {
+            background: var(--stripe-dark);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .step-dropdown {
+            background: white;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #e6ebf1;
+        }
+
+        details summary {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        details summary::after {
+            content: "▼";
+            font-size: 0.7rem;
+            color: var(--stripe-blue);
+        }
+
+        details[open] summary::after { content: "▲"; }
+
+        .content {
+            padding: 0 20px 20px 20px;
+            border-top: 1px solid #eee;
+            background: #fff;
+        }
+
+        .code-block {
+            background: #2d3436;
+            color: #fab1a0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .folder-structure {
+            background: #1e1e1e;
+            color: #00ff88;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .highlight-box {
+            background: #f0f4ff;
+            border-left: 4px solid var(--stripe-blue);
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        a { color: var(--link-color); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Stripe Payment & Payout Setup</h1>
+    <p>The step-by-step guide to accepting payments and getting paid.</p>
+</header>
+
+<div class="container">
+
+    <div class="step-dropdown">
+        <details>
+            <summary>1. Download the Tools</summary>
+            <div class="content">
+                <p>Install these three things first:</p>
+                <ul>
+                    <li><a href="https://www.apachefriends.org/download.html" target="_blank">Download XAMPP</a> (Select the PHP 8.x version).</li>
+                    <li><a href="https://getcomposer.org/download/" target="_blank">Download Composer</a> (Run the .exe and point it to your <code>php.exe</code>).</li>
+                    <li><a href="https://github.com/stripe/stripe-php" target="_blank">Stripe PHP Library</a> (This is what Composer will install).</li>
+                </ul>
+                <p>Run this command in your project folder to install the library:</p>
+                <div class="code-block">composer require stripe/stripe-php</div>
+            </div>
+        </details>
+    </div>
+
+    <div class="step-dropdown">
+        <details>
+            <summary>2. Get your Secret Key</summary>
+            <div class="content">
+                <p>You need your <strong>Secret Key</strong> to authorize payments.</p>
+                <ol>
+                    <li>Login to your <a href="https://dashboard.stripe.com/" target="_blank">Stripe Dashboard</a>.</li>
+                    <li>Turn on <strong>"Test Mode"</strong> (toggle in the top right).</li>
+                    <li>Go to <strong>Developers > API Keys</strong>.</li>
+                    <li>Click <strong>"Reveal test key"</strong> next to <strong>Secret key</strong>.</li>
+                    <li>Copy that key (it starts with <code>sk_test_</code>) and paste it into your <code>checkout.php</code>.</li>
+                </ol>
+                
+            </div>
+        </details>
+    </div>
+
+    <div class="step-dropdown">
+        <details>
+            <summary>3. Folder Structure</summary>
+            <div class="content">
+                <p>Place your folder inside <code>C:/xampp/htdocs/</code>. It must look like this:</p>
+                <div class="folder-structure">
+                    📁 stripe_project/<br>
+                    ├── 📁 vendor/ (contains stripe library)<br>
+                    ├── 📄 composer.json<br>
+                    ├── 📄 index.php<br>
+                    ├── 📄 checkout.php<br>
+                    └── 📄 success.php
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <div class="step-dropdown">
+        <details>
+            <summary>4. The PHP Code</summary>
+            <div class="content">
+                <h3>index.php</h3>
+                <div class="code-block">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;Stripe Example&lt;/title&gt;
+    &lt;meta charset="UTF-8" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Stripe Example&lt;/h1&gt;
+    &lt;form method="POST" action="checkout.php"&gt;
+        &lt;p&gt;T-shirt&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;US$20.00&lt;/strong&gt;&lt;/p&gt;
+        &lt;button&gt;Pay&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+
+                <h3>checkout.php</h3>
+                <div class="code-block">&lt;?php
+require __DIR__ . "/vendor/autoload.php";
+$stripe_secret_key = "Put your secret key here";
+\Stripe\Stripe::setApiKey($stripe_secret_key);
+$checkout_session = \Stripe\Checkout\Session::create([
+    "mode" => "payment",
+    "success_url" => "http://localhost/success.php",
+    "cancel_url" => "http://localhost/index.php",
+    "locale" => "auto",
+    "line_items" => [
+        [
+            "quantity" => 1,
+            "price_data" => [
+                "currency" => "usd",
+                "unit_amount" => 2000,
+                "product_data" => ["name" => "T-shirt"]
+            ]
+        ],
+        [
+            "quantity" => 2,
+            "price_data" => [
+                "currency" => "usd",
+                "unit_amount" => 700,
+                "product_data" => ["name" => "Hat"]
+            ]
+        ]        
+    ]
+]);
+http_response_code(303);
+header("Location: " . $checkout_session->url);</div>
+
+                <h3>success.php</h3>
+                <div class="code-block">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+    &lt;h1&gt;Stripe Example&lt;/h1&gt;
+    &lt;p&gt;Thank you for your payment!&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+            </div>
+        </details>
+    </div>
+
+    <div class="step-dropdown">
+        <details>
+            <summary>5. Launching the Checkout Page</summary>
+            <div class="content">
+                <p>Now that the code is ready, here is how you see it in action:</p>
+                <ol>
+                    <li>Ensure <strong>Apache</strong> is started in XAMPP.</li>
+                    <li>Now having the xampp open click on the admin side from apache.</li>
+                    <li>Now you are in the index page click pay.</li>
+                    <li>Now you are in the checkout page <strong>"Complete your"</strong> payment</li>
+                </ol>
+                <div class="highlight-box">
+                    <strong>What happens next:</strong> That payment will now be shown on the Stripe page but to see it you need to create a stipe account and then move to the dashboard and then click on developers and then on the payments tab you will see the payment you just made.
+                </div>
+                
+            </div>
+        </details>
+    </div>
+
+    <div class="step-dropdown">
+        <details>
+            <summary>6. Linking Your Bank (The Payout)</summary>
+            <div class="content">
+                <p>When the user pays, the money enters your Stripe Balance. To move it to your bank:</p>
+                <ol>
+                    <li>Go to <strong>Stripe Dashboard > Settings</strong>.</li>
+                    <li>Click <strong>Bank Accounts and Scheduling</strong>.</li>
+                    <li>Add your <strong>Routing</strong> and <strong>Account</strong> numbers.</li>
+                </ol>
+                <p><em>Note: The first payout usually takes 7-14 days while Stripe verifies your ID.</em></p>
+            </div>
+        </details>
+    </div>
+
+</div>
+
+</body>
+</html>
